@@ -3,9 +3,11 @@
 import { createAd } from "./utils/createAd.js";
 import { packageAd } from "./utils/packageAd.js";
 import type { AdObject } from "./types/AdTypes.js";
+import clipboard from "clipboardy";
+import { Button } from "./snippet/index.js";
 
 async function main() {
-  const [{ Command }, { input, number }] = await Promise.all([
+  const [{ Command }, { input, number, select }] = await Promise.all([
     import("commander"),
     import("@inquirer/prompts"),
   ]);
@@ -109,6 +111,24 @@ async function main() {
         console.log(`Packaged ad created at: ${outPath}`);
       } catch (err) {
         console.error((err as Error).message);
+        process.exitCode = 1;
+      }
+    });
+
+  program
+    .command("snippet")
+    .description("Generate a snippet for use with your ad creative")
+    .action(async () => {
+      const snippet = await select({
+        message: "Select the type of snippet to generate:",
+        choices: [{ name: "HTML Button", value: Button() }],
+      });
+
+      try {
+        await clipboard.write(snippet);
+        console.log("Snippet copied to clipboard.");
+      } catch (error) {
+        console.error("Failed to copy snippet to clipboard:", error);
         process.exitCode = 1;
       }
     });
